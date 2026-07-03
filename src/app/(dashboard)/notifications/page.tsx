@@ -134,7 +134,7 @@ export default function NotificationsPage() {
                       }`}
                     >
                       {(() => {
-                        const Icon = typeIcons[notification.type] || Bell;
+                        const Icon = (typeIcons[notification.type] as React.ComponentType<{ className?: string }>) || Bell;
                         return <Icon className="w-5 h-5" />;
                       })()}
                     </div>
