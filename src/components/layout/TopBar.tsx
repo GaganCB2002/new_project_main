@@ -41,17 +41,13 @@ export function TopBar() {
         </Button>
 
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="w-9 h-9 rounded-lg text-muted-foreground hover:text-foreground relative"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-primary rounded-full" />
-            </Button>
+          <DropdownMenuTrigger
+            className="w-9 h-9 rounded-lg text-muted-foreground hover:text-foreground relative flex items-center justify-center hover:bg-accent"
+          >
+            <Bell className="w-4 h-4" />
+            <span className="absolute top-2 right-2 w-1.5 h-1.5 bg-primary rounded-full" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64">
+          <DropdownMenuContent className="w-64">
             <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <div className="p-4 text-center text-sm text-muted-foreground">
@@ -61,12 +57,10 @@ export function TopBar() {
         </DropdownMenu>
 
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="outline-none">
-              <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=John" alt="Avatar" className="w-8 h-8 rounded-lg bg-muted hover:opacity-80 transition-opacity" />
-            </button>
+          <DropdownMenuTrigger className="outline-none hover:opacity-80 transition-opacity flex items-center justify-center">
+            <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=John" alt="Avatar" className="w-8 h-8 rounded-lg bg-muted" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuContent className="w-48">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>

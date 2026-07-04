@@ -5,216 +5,174 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Sparkles } from "lucide-react";
-import { BackgroundVideoLoop } from "./BackgroundVideoLoop";
-import { MagneticCursor } from "./MagneticCursor";
+import { ArrowRight } from "lucide-react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Float, MeshTransmissionMaterial, Text3D, Center, Environment } from "@react-three/drei";
+import * as THREE from "three";
+import { motion, type Variants } from "framer-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// A premium glassy floating object
+function GlassyShape() {
+  const mesh = useRef<THREE.Mesh>(null);
+  
+  useFrame((state, delta) => {
+    if (mesh.current) {
+      mesh.current.rotation.x += delta * 0.2;
+      mesh.current.rotation.y += delta * 0.3;
+    }
+  });
+
+  return (
+    <Float speed={2} rotationIntensity={1.5} floatIntensity={2}>
+      <mesh ref={mesh} scale={1.5}>
+        <torusKnotGeometry args={[1, 0.3, 128, 64]} />
+        <MeshTransmissionMaterial 
+          backside
+          thickness={0.5}
+          roughness={0}
+          transmission={1}
+          ior={1.5}
+          chromaticAberration={0.04}
+          anisotropy={0.1}
+          distortion={0.1}
+          distortionScale={0.3}
+          temporalDistortion={0.1}
+          color="#ffffff"
+        />
+      </mesh>
+    </Float>
+  );
+}
+
+// Staggered text animation component
+const AnimatedText = ({ text, className }: { text: string; className?: string }) => {
+  const words = text.split(" ");
+
+  const container: Variants = {
+    hidden: { opacity: 0 },
+    visible: (i = 1) => ({
+      opacity: 1,
+      transition: { staggerChildren: 0.1, delayChildren: 0.04 * i },
+    }),
+  };
+
+  const child: Variants = {
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: { type: "spring", damping: 12, stiffness: 100 },
+    },
+    hidden: {
+      opacity: 0,
+      y: 20,
+      filter: "blur(10px)",
+      transition: { type: "spring", damping: 12, stiffness: 100 },
+    },
+  };
+
+  return (
+    <motion.div
+      style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}
+      variants={container}
+      initial="hidden"
+      animate="visible"
+      className={className}
+    >
+      {words.map((word, index) => (
+        <motion.span variants={child} style={{ marginRight: "0.25em" }} key={index}>
+          {word}
+        </motion.span>
+      ))}
+    </motion.div>
+  );
+};
+
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const leftDoorRef = useRef<HTMLDivElement>(null);
-  const rightDoorRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const leftOverlayRef = useRef<HTMLDivElement>(null);
-  const rightOverlayRef = useRef<HTMLDivElement>(null);
-  const leftTextRef = useRef<HTMLDivElement>(null);
-  const rightTextRef = useRef<HTMLDivElement>(null);
-  const scrollHintRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
-  const sparkleRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef(0);
 
   useEffect(() => {
     const section = sectionRef.current;
-    const leftDoor = leftDoorRef.current;
-    const rightDoor = rightDoorRef.current;
-    const leftOverlay = leftOverlayRef.current;
-    const rightOverlay = rightOverlayRef.current;
-    const leftText = leftTextRef.current;
-    const rightText = rightTextRef.current;
-    const scrollHint = scrollHintRef.current;
     const content = contentRef.current;
-    const glow = glowRef.current;
-    const sparkle = sparkleRef.current;
-
-    if (!section || !leftDoor || !rightDoor || !content || !glow || !sparkle || !leftOverlay || !rightOverlay || !leftText || !rightText || !scrollHint) return;
+    if (!section || !content) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
+      // Parallax effect on scroll
+      gsap.to(content, {
+        y: "50%",
+        opacity: 0,
+        ease: "none",
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: "+=200%",
-          pin: true,
-          scrub: 1.2,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            progressRef.current = self.progress;
-          },
+          end: "bottom top",
+          scrub: true,
         },
       });
-
-      tl.to(content, { opacity: 0, duration: 0.25 }, 0);
-
-      tl.to(leftDoor, { xPercent: -100, duration: 0.7, ease: "power3.inOut" }, 0.2);
-      tl.to(rightDoor, { xPercent: 100, duration: 0.7, ease: "power3.inOut" }, 0.2);
-
-      tl.to(leftOverlay, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 0.2);
-      tl.to(rightOverlay, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 0.2);
-
-      tl.to(leftText, { opacity: 0, x: -30, duration: 0.3, ease: "power2.in" }, 0.15);
-      tl.to(rightText, { opacity: 0, x: 30, duration: 0.3, ease: "power2.in" }, 0.15);
-      tl.to(scrollHint, { opacity: 0, duration: 0.15 }, 0.1);
-
-      tl.to(glow, { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 0.35);
-      tl.to(sparkle, { opacity: 1, duration: 0.2 }, 0.3);
-      tl.to(glow, { opacity: 0, scale: 2, duration: 0.5, ease: "power2.in" }, 0.65);
-      tl.to(sparkle, { opacity: 0, duration: 0.3 }, 0.6);
-
-      tl.to(section, { opacity: 0, duration: 0.4, ease: "power2.in" }, 0.9);
     }, section);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative h-screen overflow-hidden bg-background"
-    >
-      <div className="absolute inset-0 z-0">
-        <BackgroundVideoLoop />
+    <section ref={sectionRef} className="relative h-screen flex items-center justify-center overflow-hidden">
+      {/* Video Background */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        <video 
+          src="/video/Cinematic_Product_Launch_Video.mp4" 
+          autoPlay 
+          muted 
+          loop 
+          playsInline 
+          className="w-full h-full object-cover opacity-60 mix-blend-luminosity"
+        />
+        <div className="absolute inset-0 bg-background/40 backdrop-blur-[4px]" />
       </div>
 
-      <div
-        ref={contentRef}
-        className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-6"
-      >
-        <h1 className="text-5xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.08]">
-          <span className="bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent">
-            Your day.
-            <br />
-            On rails.
-          </span>
-        </h1>
-        <p className="text-muted-foreground text-lg sm:text-xl mt-6 max-w-xl leading-relaxed">
-          Plan less, do more. LifeOS organizes your day so you can focus on what
-          matters.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 mt-10">
+      {/* 3D Glassy Object Canvas */}
+      <div className="absolute inset-0 z-0 opacity-80 mix-blend-screen pointer-events-none">
+        <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
+          <ambientLight intensity={1} />
+          <directionalLight position={[10, 10, 10]} intensity={2} />
+          <Environment preset="city" />
+          <GlassyShape />
+        </Canvas>
+      </div>
+
+      <div ref={contentRef} className="relative z-10 text-center px-6 max-w-4xl mx-auto flex flex-col items-center">
+        <AnimatedText 
+          text="The Future of Productivity." 
+          className="text-5xl sm:text-7xl font-bold tracking-tighter mb-6 bg-gradient-to-br from-white via-white to-white/40 bg-clip-text text-transparent drop-shadow-2xl"
+        />
+        
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1, duration: 0.8 }}
+          className="text-lg sm:text-xl text-muted-foreground mb-10 max-w-2xl font-light"
+        >
+          LifeOS blends artificial intelligence with seamless 3D design to give you a personalized workspace that looks as good as it feels.
+        </motion.p>
+
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 1.4, duration: 0.5, type: "spring" }}
+          className="flex gap-4"
+        >
           <Link href="/register">
-            <Button
-              size="lg"
-              className="h-12 px-8 rounded-xl bg-primary text-primary-foreground hover:bg-primary/85 text-base font-medium"
-            >
-              Try it free
-              <ArrowRight className="w-4 h-4 ml-2" />
+            <Button size="lg" className="rounded-full bg-white text-black hover:bg-white/90 hover:scale-105 transition-all h-14 px-8 text-base font-semibold shadow-[0_0_40px_rgba(255,255,255,0.3)]">
+              Get Started <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
           </Link>
-          <Link href="#features">
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-12 px-8 rounded-xl text-base font-medium"
-            >
-              See Features
-            </Button>
-          </Link>
-        </div>
+        </motion.div>
       </div>
 
-      <div
-        ref={leftDoorRef}
-        className="absolute top-0 left-0 w-1/2 h-full z-20 bg-gradient-to-r from-background/85 to-background/40 backdrop-blur-sm border-r border-border/5 overflow-hidden"
-        style={{ willChange: "transform" }}
-      >
-        <div
-          ref={leftOverlayRef}
-          className="absolute inset-0 opacity-0 bg-gradient-to-br from-indigo-500/20 via-purple-500/10 to-blue-500/15"
-        />
-        <div
-          ref={leftTextRef}
-          className="absolute inset-0 flex items-center justify-end pr-12 md:pr-20"
-        >
-          <div className="text-right">
-            <p className="text-2xl sm:text-3xl md:text-4xl font-light tracking-wide text-foreground/40">
-              Welcome
-            </p>
-            <p className="text-2xl sm:text-3xl md:text-4xl font-light tracking-wide text-foreground/30 -mt-1">
-              to
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div
-        ref={rightDoorRef}
-        className="absolute top-0 right-0 w-1/2 h-full z-20 bg-gradient-to-l from-background/85 to-background/40 backdrop-blur-sm border-l border-border/5 overflow-hidden"
-        style={{ willChange: "transform" }}
-      >
-        <div
-          ref={rightOverlayRef}
-          className="absolute inset-0 opacity-0 bg-gradient-to-bl from-purple-500/20 via-indigo-500/10 to-cyan-500/15"
-        />
-        <div
-          ref={rightTextRef}
-          className="absolute inset-0 flex items-center justify-start pl-12 md:pl-20"
-        >
-          <div className="text-left">
-            <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-primary/60 to-accent/60 bg-clip-text text-transparent">
-              LifeOS
-            </p>
-            <p className="text-sm text-muted-foreground/40 mt-3 tracking-wider uppercase text-[10px]">
-              Plan smarter
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div
-        ref={scrollHintRef}
-        className="absolute bottom-12 left-1/2 -translate-x-1/2 z-25 flex flex-col items-center gap-2"
-      >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground/30 font-medium">
-          Scroll to explore
-        </span>
-        <div className="w-5 h-8 rounded-full border border-muted-foreground/20 flex items-start justify-center p-1.5">
-          <div className="w-1 h-2 rounded-full bg-muted-foreground/30 animate-bounce" />
-        </div>
-      </div>
-
-      <div
-        ref={glowRef}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-64 h-64 rounded-full opacity-0 scale-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(99,102,241,0.4) 0%, rgba(168,85,247,0.2) 30%, rgba(59,130,246,0.1) 50%, transparent 70%)",
-          willChange: "transform, opacity",
-        }}
-      />
-
-      <div
-        ref={sparkleRef}
-        className="absolute inset-0 z-30 pointer-events-none opacity-0"
-      >
-        {Array.from({ length: 12 }).map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1.5 h-1.5 rounded-full"
-            style={{
-              top: `${10 + Math.random() * 80}%`,
-              left: `${10 + Math.random() * 80}%`,
-              background: `hsl(${220 + i * 30}, 80%, 70%)`,
-              boxShadow: `0 0 6px hsl(${220 + i * 30}, 80%, 70%)`,
-              animation: `sparkle 1.5s ease-in-out infinite`,
-              animationDelay: `${i * 0.12}s`,
-            }}
-          />
-        ))}
-      </div>
-
-      <MagneticCursor />
+      {/* Premium Gradient Overlay at bottom */}
+      <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-background to-transparent z-10 pointer-events-none" />
     </section>
   );
 }

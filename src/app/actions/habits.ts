@@ -31,10 +31,11 @@ export async function createHabit(data: { name: string; icon: string; color: str
   const habit = await prisma.habit.create({
     data: {
       userId: user.id,
-      title: data.name,
-      description: "",
+      name: data.name,
+      icon: data.icon,
+      color: data.color,
       frequency: "DAILY",
-      targetValue: data.targetMinutes,
+      targetCount: data.targetMinutes,
     }
   });
   
@@ -53,7 +54,7 @@ export async function toggleHabitLog(habitId: string) {
   const existingLog = await prisma.habitLog.findFirst({
     where: { 
       habitId, 
-      date: { gte: startOfDay } 
+      logDate: { gte: startOfDay } 
     }
   });
   
@@ -63,8 +64,9 @@ export async function toggleHabitLog(habitId: string) {
     await prisma.habitLog.create({
       data: {
         habitId,
-        date: new Date(),
-        value: 1,
+        userId: user.id,
+        logDate: new Date(),
+        count: 1,
         completed: true
       }
     });

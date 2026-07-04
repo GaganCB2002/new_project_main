@@ -3,14 +3,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Plus, Dumbbell, Book, Brain, Coffee, Music, Wind, Flame, CheckCircle2, Circle } from "lucide-react";
 import { Scroll3DWrapper } from "@/components/ui/Scroll3DWrapper";
-import { SliceScrollWrapper } from "@/components/ui/SliceScrollWrapper";
 import { createHabit, toggleHabitLog } from "@/app/actions/habits";
-
-const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+import { motion, AnimatePresence } from "framer-motion";
+import { GlassPanel } from "@/components/landing/MicroInteractions";
 
 const ICONS: Record<string, any> = {
   Dumbbell, Book, Brain, Coffee, Music, Wind
@@ -22,7 +21,6 @@ export default function HabitsClient({ initialHabits }: { initialHabits: any[] }
   const [newHabitName, setNewHabitName] = useState("");
 
   const handleToggleHabit = async (id: string) => {
-    // Optimistic UI update
     setHabitList((prev) => prev.map((h) => {
       if (h.id === id) {
         const isCompleted = isHabitCompletedToday(h);
@@ -56,84 +54,113 @@ export default function HabitsClient({ initialHabits }: { initialHabits: any[] }
 
   return (
     <Scroll3DWrapper depth={60}>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <motion.div 
+        className="space-y-10 py-8 px-4 sm:px-8 max-w-7xl mx-auto"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      >
+        <div className="flex items-center justify-between border-b border-white/10 pb-6">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Habits</h1>
-            <p className="text-sm text-muted-foreground mt-1">Track and build your daily routines.</p>
+            <h1 className="text-4xl font-semibold tracking-tighter text-white">Habits</h1>
+            <p className="text-lg text-white/50 mt-2 font-light">Track and build your daily routines seamlessly.</p>
           </div>
-          <Button size="sm" onClick={() => setIsCreating(true)}>
-            <Plus className="w-4 h-4 mr-2" />
+          <Button 
+            size="lg" 
+            className="rounded-full bg-white text-black hover:bg-white/90 hover:scale-105 transition-all shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+            onClick={() => setIsCreating(true)}
+          >
+            <Plus className="w-5 h-5 mr-2" />
             New Habit
           </Button>
         </div>
         
-        {isCreating && (
-          <div className="flex items-center gap-3 bg-card p-4 rounded-xl border shadow-sm mb-4">
-            <Input 
-              autoFocus
-              value={newHabitName}
-              onChange={(e) => setNewHabitName(e.target.value)}
-              placeholder="Habit name (e.g. Read 30 mins)" 
-              onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-            />
-            <Button onClick={handleCreate}>Save</Button>
-            <Button variant="ghost" onClick={() => setIsCreating(false)}>Cancel</Button>
-          </div>
-        )}
+        <AnimatePresence>
+          {isCreating && (
+            <motion.div 
+              initial={{ opacity: 0, height: 0, scale: 0.95 }}
+              animate={{ opacity: 1, height: "auto", scale: 1 }}
+              exit={{ opacity: 0, height: 0, scale: 0.95 }}
+              className="overflow-hidden"
+            >
+              <GlassPanel className="flex items-center gap-4 p-4 rounded-3xl mb-8">
+                <Input 
+                  autoFocus
+                  value={newHabitName}
+                  onChange={(e) => setNewHabitName(e.target.value)}
+                  placeholder="Habit name (e.g. Read 30 mins)" 
+                  className="bg-transparent border-none text-lg text-white placeholder:text-white/30 focus-visible:ring-0 focus-visible:ring-offset-0"
+                  onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+                />
+                <Button className="rounded-full bg-white text-black" onClick={handleCreate}>Save</Button>
+                <Button variant="ghost" className="rounded-full text-white/70 hover:text-white" onClick={() => setIsCreating(false)}>Cancel</Button>
+              </GlassPanel>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {habitList.length === 0 && (
-            <div className="col-span-full py-12 text-center text-muted-foreground">
-              No habits tracked yet.
-            </div>
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+              className="col-span-full py-24 text-center text-white/30 text-xl font-light"
+            >
+              No habits tracked yet. Start building your routine.
+            </motion.div>
           )}
           {habitList.map((habit, index) => {
             const Icon = ICONS[habit.icon] || Dumbbell;
             const completed = isHabitCompletedToday(habit);
-            const current = completed ? habit.targetValue : 0;
+            const current = completed ? habit.targetCount : 0;
             
             return (
-              <SliceScrollWrapper key={habit.id} direction={index % 2 === 0 ? "left" : "right"}>
-                <Card>
-                  <CardContent className="p-5">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${habit.color || 'bg-primary'}`}>
-                          <Icon className="w-5 h-5 text-white" />
+              <motion.div
+                key={habit.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1, duration: 0.5, type: "spring" }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="group"
+              >
+                <GlassPanel className="h-full transition-colors duration-500 hover:border-white/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-8">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg ${habit.color || 'bg-white/10'}`}>
+                          <Icon className="w-6 h-6 text-white" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium">{habit.title}</p>
-                          <p className="text-xs text-muted-foreground">{habit.frequency}</p>
+                          <p className="text-lg font-medium text-white">{habit.name}</p>
+                          <p className="text-sm text-white/50 font-light">{habit.frequency}</p>
                         </div>
                       </div>
                       <button
                         onClick={() => handleToggleHabit(habit.id)}
-                        className={`transition-colors ${completed ? "text-emerald-500" : "text-muted-foreground hover:text-emerald-500"}`}
+                        className={`transition-all duration-300 hover:scale-110 ${completed ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]" : "text-white/20 hover:text-white/60"}`}
                       >
-                        {completed ? <CheckCircle2 className="w-6 h-6" /> : <Circle className="w-6 h-6" />}
+                        {completed ? <CheckCircle2 className="w-8 h-8" /> : <Circle className="w-8 h-8" />}
                       </button>
                     </div>
 
-                    <div className="flex items-center gap-1.5 mb-3">
-                      <Flame className={`w-4 h-4 text-muted-foreground`} />
-                      <span className="text-sm font-medium">0 day streak</span>
+                    <div className="flex items-center gap-2 mb-4">
+                      <Flame className={`w-4 h-4 ${completed ? "text-orange-400" : "text-white/30"}`} />
+                      <span className="text-sm font-medium text-white/70">0 day streak</span>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-muted-foreground">Today</span>
-                        <span>{current}/{habit.targetValue}</span>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs font-light text-white/60">
+                        <span>Today's Progress</span>
+                        <span>{current}/{habit.targetCount}</span>
                       </div>
-                      <Progress value={(current / habit.targetValue) * 100} className="h-1.5" />
+                      <Progress value={(current / habit.targetCount) * 100} className="h-2 bg-white/10 [&>div]:bg-white" />
                     </div>
                   </CardContent>
-                </Card>
-              </SliceScrollWrapper>
+                </GlassPanel>
+              </motion.div>
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </Scroll3DWrapper>
   );
 }

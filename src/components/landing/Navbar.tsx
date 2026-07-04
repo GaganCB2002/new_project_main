@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MagneticButton } from "./MicroInteractions";
@@ -16,63 +16,71 @@ const navItems = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
+  
+  const { scrollY } = useScroll();
+  const [hidden, setHidden] = useState(false);
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() || 0;
+    if (latest > previous && latest > 150) {
+      setHidden(true);
+    } else {
+      setHidden(false);
+    }
+  });
 
   return (
     <motion.nav
-      className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/20 bg-background/60 backdrop-blur-2xl"
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.7, delay: 0.2, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className="fixed top-0 left-0 right-0 z-50 h-20 border-b border-white/5 bg-black/40 backdrop-blur-3xl"
+      variants={{
+        visible: { y: 0, opacity: 1 },
+        hidden: { y: "-100%", opacity: 0 }
+      }}
+      initial="visible"
+      animate={hidden ? "hidden" : "visible"}
+      transition={{ duration: 0.35, ease: "easeInOut" }}
       role="navigation"
       aria-label="Main navigation"
     >
       <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 group" aria-label="LifeOS Home">
-          <img src="/logo.svg" alt="LifeOS" className="h-7 w-auto" />
+          <span className="text-2xl font-bold tracking-tighter text-white group-hover:text-white/80 transition-colors">LifeOS</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden md:flex items-center gap-2 bg-white/5 rounded-full px-4 py-2 border border-white/10 backdrop-blur-md">
           {navItems.map((item) => (
             <Link
               key={item.label}
               href={item.href}
-              className="relative px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors duration-200"
+              className="relative px-5 py-2 text-sm text-white/60 hover:text-white transition-colors duration-200 z-10 font-light"
               onMouseEnter={() => setHovered(item.label)}
               onMouseLeave={() => setHovered(null)}
             >
               {item.label}
               {hovered === item.label && (
                 <motion.span
-                  layoutId="nav-underline"
-                  className="absolute bottom-0 left-3 right-3 h-[2px] bg-primary rounded-full"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  layoutId="nav-pill"
+                  className="absolute inset-0 bg-white/10 rounded-full -z-10"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
             </Link>
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link href="/login" className="hidden sm:block text-sm text-muted-foreground hover:text-foreground transition-colors duration-200">
+        <div className="flex items-center gap-6">
+          <Link href="/login" className="hidden sm:block text-sm text-white/60 hover:text-white transition-colors duration-200 font-light">
             Sign In
           </Link>
           <Link href="/register">
             <MagneticButton>
-              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-                <Button className="h-9 px-5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/85 text-sm font-medium">
-                  <span className="relative z-10">Get Started</span>
-                  <motion.span
-                    className="absolute inset-0 bg-white/15"
-                    initial={{ x: "-100%" }}
-                    whileHover={{ x: "100%" }}
-                    transition={{ duration: 0.5 }}
-                  />
-                </Button>
-              </motion.div>
+              <Button className="h-10 px-6 rounded-full bg-white text-black hover:bg-white/90 text-sm font-semibold shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                Get Started
+              </Button>
             </MagneticButton>
           </Link>
           <button
-            className="md:hidden p-2 -mr-2 rounded-lg hover:bg-muted/50 transition-colors"
+            className="md:hidden p-2 -mr-2 rounded-lg hover:bg-white/10 transition-colors text-white"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
@@ -89,7 +97,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden border-b border-border/20 bg-background/95 backdrop-blur-2xl px-6 py-5 flex flex-col gap-3"
+            className="md:hidden border-b border-white/10 bg-black/95 backdrop-blur-3xl px-6 py-6 flex flex-col gap-4"
           >
             {navItems.map((item, i) => (
               <motion.div
@@ -100,7 +108,7 @@ export default function Navbar() {
               >
                 <Link
                   href={item.href}
-                  className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  className="block py-2 text-lg font-light text-white/70 hover:text-white transition-colors"
                   onClick={() => setMobileOpen(false)}
                 >
                   {item.label}
@@ -108,10 +116,10 @@ export default function Navbar() {
               </motion.div>
             ))}
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.18 }}
-              className="pt-2 border-t border-border/20"
+              className="pt-4 mt-2 border-t border-white/10"
             >
               <Link
-                href="/login" className="block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                href="/login" className="block py-2 text-lg font-light text-white/70 hover:text-white transition-colors"
                 onClick={() => setMobileOpen(false)}
               >
                 Sign In

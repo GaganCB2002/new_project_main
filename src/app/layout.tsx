@@ -5,7 +5,8 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { AlarmProvider } from "@/components/providers/AlarmProvider";
 import { AgentEar } from "@/components/ai/AgentEar";
-import { SmoothScrollProvider } from "@/components/providers/SmoothScroll";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { ThreeCanvasProvider } from "@/components/providers/ThreeCanvasProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,14 +19,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LifeOS AI - Personal Life Operating System",
-  description: "An intelligent personal assistant that plans, manages, and improves your productivity.",
+  title: "LifeOS AI - Premium Life Operating System",
+  description: "An intelligent personal assistant that plans, manages, and improves your productivity. A futuristic 3D experience.",
   manifest: "/manifest.json",
-  themeColor: "#6C63FF",
+  themeColor: "#000000",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "LifeOS",
+  },
+  openGraph: {
+    title: "LifeOS AI - Premium Life Operating System",
+    description: "An intelligent personal assistant that plans, manages, and improves your productivity. A futuristic 3D experience.",
+    url: "https://lifeos.com",
+    siteName: "LifeOS AI",
+    images: [
+      {
+        url: "https://lifeos.com/og-image.jpg", // placeholder
+        width: 1200,
+        height: 630,
+      },
+    ],
+    locale: "en_US",
+    type: "website",
   },
 };
 
@@ -39,16 +55,19 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
-          forcedTheme="light"
+          defaultTheme="dark"
+          forcedTheme="dark"
           disableTransitionOnChange
         >
           <SmoothScrollProvider>
-            <AlarmProvider>
-              {children}
-              <Toaster position="top-right" />
-              <AgentEar />
-            </AlarmProvider>
+            <ThreeCanvasProvider>
+              <AlarmProvider>
+
+                {children}
+                <Toaster position="top-right" />
+                <AgentEar />
+              </AlarmProvider>
+            </ThreeCanvasProvider>
           </SmoothScrollProvider>
         </ThemeProvider>
       </body>
