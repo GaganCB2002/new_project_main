@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { AlarmProvider } from "@/components/providers/AlarmProvider";
+import { AgentEar } from "@/components/ai/AgentEar";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScroll";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,12 +39,17 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          forcedTheme="light"
           disableTransitionOnChange
         >
-          {children}
-          <Toaster position="top-right" />
+          <SmoothScrollProvider>
+            <AlarmProvider>
+              {children}
+              <Toaster position="top-right" />
+              <AgentEar />
+            </AlarmProvider>
+          </SmoothScrollProvider>
         </ThemeProvider>
       </body>
     </html>

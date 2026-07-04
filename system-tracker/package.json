@@ -1,0 +1,14 @@
+{
+  "name": "lifeos-system-tracker",
+  "version": "1.0.0",
+  "description": "Local background tracker for LifeOS",
+  "main": "tracker.js",
+  "type": "module",
+  "scripts": {
+    "start": "node tracker.js"
+  },
+  "dependencies": {
+    "active-win": "^3.0.0",
+    "node-fetch": "^3.3.2"
+  }
+}

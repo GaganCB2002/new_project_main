@@ -28,10 +28,7 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3 group" aria-label="LifeOS Home">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-sm transition-all duration-300 group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-primary/30">
-            L
-          </div>
-          <span className="font-semibold tracking-tight text-sm">LifeOS</span>
+          <img src="/logo.svg" alt="LifeOS" className="h-7 w-auto" />
         </Link>
 
         <div className="hidden md:flex items-center gap-1">
@@ -62,7 +59,7 @@ export default function Navbar() {
           <Link href="/register">
             <MagneticButton>
               <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
-                <Button className="h-9 px-5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/85 shadow-lg shadow-primary/20 text-sm font-medium relative overflow-hidden group">
+                <Button className="h-9 px-5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/85 text-sm font-medium">
                   <span className="relative z-10">Get Started</span>
                   <motion.span
                     className="absolute inset-0 bg-white/15"

@@ -33,6 +33,7 @@ model User {
   productivityScores ProductivityScore[]
   sessions           Session[]
   calendarEvents     CalendarEvent[]
+  systemLogs         SystemLog[]
 }
 
 model UserPreferences {
@@ -218,4 +219,15 @@ model Session {
   createdAt  DateTime @default(now())
   
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model SystemLog {
+  id          String   @id @default(uuid())
+  userId      String
+  windowTitle String
+  appName     String?
+  timestamp   DateTime @default(now())
+  durationMs  Int      @default(0)
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
